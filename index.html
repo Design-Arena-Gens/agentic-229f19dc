@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loop Types: Entry vs Exit Controlled</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .loop-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .loop-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .definition {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .definition p {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .key-points {
+            margin-bottom: 20px;
+        }
+
+        .key-points h3 {
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .key-points ul {
+            list-style-position: inside;
+            color: #555;
+        }
+
+        .key-points li {
+            margin-bottom: 8px;
+            padding-left: 10px;
+        }
+
+        .example {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .example h3 {
+            color: #4ec9b0;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .keyword {
+            color: #c586c0;
+        }
+
+        .function {
+            color: #dcdcaa;
+        }
+
+        .string {
+            color: #ce9178;
+        }
+
+        .number {
+            color: #b5cea8;
+        }
+
+        .comment {
+            color: #6a9955;
+        }
+
+        .interactive {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .interactive h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .output {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            min-height: 100px;
+            border: 2px solid #856404;
+            font-family: monospace;
+            white-space: pre-wrap;
+            color: #333;
+        }
+
+        .flowchart {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .flowchart h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flow-box {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            border: 2px solid #2e7d32;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .flow-arrow {
+            color: #2e7d32;
+            font-size: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        .summary {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .summary h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Loop Types: Entry-Controlled vs Exit-Controlled</h1>
+
+        <div class="comparison">
+            <!-- Entry Controlled Loop -->
+            <div class="loop-section">
+                <h2>Entry-Controlled Loop</h2>
+
+                <div class="definition">
+                    <p><strong>Definition:</strong> A loop where the condition is checked <strong>BEFORE</strong> entering the loop body. If the condition is false initially, the loop body may never execute.</p>
+                </div>
+
+                <div class="key-points">
+                    <h3>Key Characteristics:</h3>
+                    <ul>
+                        <li>Condition checked at the <strong>beginning</strong></li>
+                        <li>Loop body may execute <strong>0 or more times</strong></li>
+                        <li>Examples: <code>while</code>, <code>for</code> loops</li>
+                        <li>Safer when condition might be false initially</li>
+                    </ul>
+                </div>
+
+                <div class="example">
+                    <h3>Example 1: while loop (JavaScript)</h3>
+                    <pre class="code"><span class="keyword">let</span> count = <span class="number">1</span>;
+<span class="keyword">while</span> (count <= <span class="number">5</span>) {
+    <span class="function">console.log</span>(<span class="string">"Count: "</span> + count);
+    count++;
+}
+<span class="comment">// Output: Count: 1, 2, 3, 4, 5</span></pre>
+                </div>
+
+                <div class="example">
+                    <h3>Example 2: for loop (Python)</h3>
+                    <pre class="code"><span class="keyword">for</span> i <span class="keyword">in</span> <span class="function">range</span>(<span class="number">1</span>, <span class="number">6</span>):
+    <span class="function">print</span>(<span class="string">f"Iteration {i}"</span>)
+<span class="comment"># Output: Iteration 1, 2, 3, 4, 5</span></pre>
+                </div>
+
+                <div class="example">
+                    <h3>Example 3: Condition False Initially</h3>
+                    <pre class="code"><span class="keyword">let</span> count = <span class="number">10</span>;
+<span class="keyword">while</span> (count < <span class="number">5</span>) {
+    <span class="function">console.log</span>(count);
+    count++;
+}
+<span class="comment">// Output: (nothing - loop never executes!)</span></pre>
+                </div>
+
+                <div class="flowchart">
+                    <h3>Flow Diagram</h3>
+                    <div class="flow-diagram">
+                        <div class="flow-box">START</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-box">CHECK CONDITION</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-box">Is True?</div>
+                        <div class="flow-arrow">↓ Yes</div>
+                        <div class="flow-box">EXECUTE BODY</div>
+                        <div class="flow-arrow">↓ (Loop back)</div>
+                        <div style="font-size: 0.9rem; color: #2e7d32;">If False → EXIT</div>
+                    </div>
+                </div>
+
+                <div class="interactive">
+                    <h3>🎮 Try It: Entry-Controlled Loop</h3>
+                    <div class="controls">
+                        <button onclick="runEntryLoop(5)">Run with n=5</button>
+                        <button onclick="runEntryLoop(0)">Run with n=0</button>
+                        <button onclick="runEntryLoop(3)">Run with n=3</button>
+                    </div>
+                    <div class="output" id="entryOutput">Click a button to see output...</div>
+                </div>
+            </div>
+
+            <!-- Exit Controlled Loop -->
+            <div class="loop-section">
+                <h2>Exit-Controlled Loop</h2>
+
+                <div class="definition">
+                    <p><strong>Definition:</strong> A loop where the condition is checked <strong>AFTER</strong> executing the loop body. The loop body always executes <strong>at least once</strong>, regardless of the condition.</p>
+                </div>
+
+                <div class="key-points">
+                    <h3>Key Characteristics:</h3>
+                    <ul>
+                        <li>Condition checked at the <strong>end</strong></li>
+                        <li>Loop body executes <strong>at least 1 time</strong></li>
+                        <li>Examples: <code>do-while</code> loop</li>
+                        <li>Used when you need guaranteed execution</li>
+                    </ul>
+                </div>
+
+                <div class="example">
+                    <h3>Example 1: do-while loop (JavaScript)</h3>
+                    <pre class="code"><span class="keyword">let</span> count = <span class="number">1</span>;
+<span class="keyword">do</span> {
+    <span class="function">console.log</span>(<span class="string">"Count: "</span> + count);
+    count++;
+} <span class="keyword">while</span> (count <= <span class="number">5</span>);
+<span class="comment">// Output: Count: 1, 2, 3, 4, 5</span></pre>
+                </div>
+
+                <div class="example">
+                    <h3>Example 2: do-while loop (C++)</h3>
+                    <pre class="code"><span class="keyword">int</span> i = <span class="number">1</span>;
+<span class="keyword">do</span> {
+    cout << <span class="string">"Number: "</span> << i << endl;
+    i++;
+} <span class="keyword">while</span> (i <= <span class="number">5</span>);
+<span class="comment">// Output: Number: 1, 2, 3, 4, 5</span></pre>
+                </div>
+
+                <div class="example">
+                    <h3>Example 3: Condition False Initially</h3>
+                    <pre class="code"><span class="keyword">let</span> count = <span class="number">10</span>;
+<span class="keyword">do</span> {
+    <span class="function">console.log</span>(count);
+    count++;
+} <span class="keyword">while</span> (count < <span class="number">5</span>);
+<span class="comment">// Output: 10 (executes once despite false condition!)</span></pre>
+                </div>
+
+                <div class="flowchart">
+                    <h3>Flow Diagram</h3>
+                    <div class="flow-diagram">
+                        <div class="flow-box">START</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-box">EXECUTE BODY</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-box">CHECK CONDITION</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-box">Is True?</div>
+                        <div class="flow-arrow">↓ Yes (Loop back)</div>
+                        <div style="font-size: 0.9rem; color: #2e7d32;">If False → EXIT</div>
+                    </div>
+                </div>
+
+                <div class="interactive">
+                    <h3>🎮 Try It: Exit-Controlled Loop</h3>
+                    <div class="controls">
+                        <button onclick="runExitLoop(5)">Run with n=5</button>
+                        <button onclick="runExitLoop(0)">Run with n=0</button>
+                        <button onclick="runExitLoop(3)">Run with n=3</button>
+                    </div>
+                    <div class="output" id="exitOutput">Click a button to see output...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary">
+            <h2>📊 Quick Comparison Table</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Entry-Controlled Loop</th>
+                        <th>Exit-Controlled Loop</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Condition Check</strong></td>
+                        <td>Before loop body</td>
+                        <td>After loop body</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Minimum Executions</strong></td>
+                        <td>0 times (may not run at all)</td>
+                        <td>1 time (always runs at least once)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Examples</strong></td>
+                        <td>while, for</td>
+                        <td>do-while</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Use When</strong></td>
+                        <td>Condition might be false initially</td>
+                        <td>Need guaranteed first execution</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Common Use Cases</strong></td>
+                        <td>Counting, iteration over collections</td>
+                        <td>Menu systems, input validation</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="example" style="margin-top: 30px;">
+                <h3>Real-World Example: Menu System</h3>
+                <pre class="code"><span class="comment">// Exit-controlled is perfect for menus</span>
+<span class="keyword">let</span> choice;
+<span class="keyword">do</span> {
+    <span class="function">console.log</span>(<span class="string">"1. Start Game"</span>);
+    <span class="function">console.log</span>(<span class="string">"2. Settings"</span>);
+    <span class="function">console.log</span>(<span class="string">"3. Exit"</span>);
+    choice = <span class="function">getUserInput</span>();
+    <span class="function">processChoice</span>(choice);
+} <span class="keyword">while</span> (choice !== <span class="number">3</span>);
+
+<span class="comment">// Menu always shows at least once!</span></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function runEntryLoop(n) {
+            const output = document.getElementById('entryOutput');
+            let result = `Running entry-controlled loop with n=${n}:\n\n`;
+            result += `let count = 1;\nwhile (count <= ${n}) {\n  console.log("Count: " + count);\n  count++;\n}\n\n`;
+            result += "Output:\n";
+
+            let count = 1;
+            let iterations = 0;
+            while (count <= n) {
+                result += `Count: ${count}\n`;
+                count++;
+                iterations++;
+            }
+
+            if (iterations === 0) {
+                result += "(Loop body never executed - condition was false!)\n";
+            }
+
+            result += `\nTotal iterations: ${iterations}`;
+            output.textContent = result;
+        }
+
+        function runExitLoop(n) {
+            const output = document.getElementById('exitOutput');
+            let result = `Running exit-controlled loop with n=${n}:\n\n`;
+            result += `let count = 1;\ndo {\n  console.log("Count: " + count);\n  count++;\n} while (count <= ${n});\n\n`;
+            result += "Output:\n";
+
+            let count = 1;
+            let iterations = 0;
+            do {
+                result += `Count: ${count}\n`;
+                count++;
+                iterations++;
+            } while (count <= n);
+
+            result += `\nTotal iterations: ${iterations}`;
+            result += "\n(Loop body executed at least once, even if condition is false!)";
+            output.textContent = result;
+        }
+
+        // Initialize with default examples
+        window.onload = function() {
+            runEntryLoop(5);
+            runExitLoop(5);
+        };
+    </script>
+</body>
+</html>
